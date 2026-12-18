@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04030c">
+<title>CodeForge 2050 — AI coding team</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/effects.css">
+</head>
+<body>
+<canvas id="aurora" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
+
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <form class="lbox hp" id="lf" autocomplete="on">
+    <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1 data-decrypt>CodeForge</h1>
+    <span class="eyebrow" data-decrypt>NEURAL CODING CORE // 2050</span>
+    <p>Prompt do. 5 agents project banayenge.</p>
+    <label for="pw">Access code</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Password" required>
+    <div id="lerr" role="alert"></div>
+    <button class="go" style="width:100%;margin-top:6px">Login</button>
+  </form>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hide">
+  <header class="topbar">
+    <div class="brand">
+      <h2>CodeForge<small>2050</small></h2>
+      <span class="eyebrow">NEURAL SWARM</span>
+    </div>
+
+    <div class="meter">
+      <small id="mt">Tokens</small>
+      <div class="bar"><i id="mb" style="width:0"></i></div>
+    </div>
+
+    <div class="sys">
+      <i aria-hidden="true"></i>
+      <span>Online</span>
+      <span id="clk"></span>
+    </div>
+
+    <div class="acts">
+      <button class="icon-btn" id="pal" type="button" title="Command palette (Ctrl+K)" aria-label="Command palette">⌘K</button>
+      <button class="icon-btn" id="snd" type="button" title="Sound" aria-label="Sound toggle" aria-pressed="false">🔊</button>
+      <button class="icon-btn" id="lowp" type="button" title="Low-power mode" aria-label="Low-power mode" aria-pressed="false">◐</button>
+      <button class="sm" id="out" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main id="panels">
+    <!-- HERO / CORE -->
+    <section class="hp hero a-hero" id="panel-hero" data-panel="hero" style="--i:0">
+      <div class="hero-copy">
+        <span class="eyebrow" data-decrypt>SWARM INTELLIGENCE</span>
+        <h1>Prompt likho.<br>Poora project paao.</h1>
+        <p class="mu">Architect, Coder, UI Designer, Tester aur Packer milkar kaam karte hain. Aap bas live dekhte raho.</p>
+      </div>
+      <div class="core-wrap">
+        <canvas id="core" aria-label="AI agents live animation"></canvas>
+        <div class="core-hud" aria-hidden="true"><span>NEURAL CORE</span><span>LIVE</span></div>
+      </div>
+      <div id="now">Agents taiyar hain.</div>
+    </section>
+
+    <!-- CHAT -->
+    <section class="hp a-chat" id="panel-chat" data-panel="chat" style="--i:1">
+      <div class="row">
+        <h3 id="th">Naya chat</h3>
+        <button class="sm" id="new" type="button">＋ Naya chat</button>
+      </div>
+      <div id="recents"></div>
+      <div id="jobs"></div>
+
+      <div id="vw" class="hide">
+        <div class="vh"><b id="vt">Files</b><button class="sm" id="vx" type="button">✕ Band</button></div>
+        <div id="vl"></div>
+        <pre id="vc"></pre>
+      </div>
+
+      <div class="composer">
+        <textarea id="prompt" rows="4" placeholder="Jaise: to-do web app banao, dark theme"></textarea>
+        <div class="composer-bar">
+          <button class="icon-btn mic" id="mic" type="button" aria-label="Bolkar prompt do" title="Voice">🎙</button>
+          <label class="chk"><input type="checkbox" id="qk"> ⚡ Quick</label>
+          <input id="bd" type="number" min="0" placeholder="Token hadd (default 200000)">
+        </div>
+      </div>
+      <button class="go" id="run" type="button">Banao</button>
+    </section>
+
+    <!-- AGENTS -->
+    <section class="hp a-lanes" id="panel-lanes" data-panel="agents" style="--i:2">
+      <h3>Live agents</h3>
+      <div id="timeline" class="timeline" aria-hidden="true"></div>
+      <div id="lanes"></div>
+    </section>
+
+    <!-- FEED -->
+    <section class="hp a-feed" id="panel-feed" data-panel="feed" style="--i:3">
+      <h3>Live feed</h3>
+      <div id="feed" aria-live="polite"></div>
+    </section>
+
+    <!-- KEYS -->
+    <section class="hp a-keys" id="panel-keys" data-panel="keys" style="--i:4">
+      <h3>API key pool</h3>
+      <p class="mu" style="margin-bottom:10px">Pehli key ke tokens khatam hone par hi agli use hoti hai.</p>
+      <div id="keys"></div>
+      <input class="gap" id="kl" placeholder="Naam (optional)">
+      <input class="gap" id="kk" type="password" placeholder="FreeModel API key">
+      <input class="gap" id="kn" type="number" placeholder="Monthly token limit (default 1000000)">
+      <button id="kadd" type="button" style="width:100%">Key jodo</button>
+    </section>
+
+    <!-- PASSWORD -->
+    <section class="hp a-pass" id="panel-pass" data-panel="pass" style="--i:5">
+      <h3>Password badlo</h3>
+      <form id="pf">
+        <input class="gap" id="po" type="password" placeholder="Purana password" autocomplete="current-password" required>
+        <input class="gap" id="pn" type="password" placeholder="Naya password (8+ akshar)" autocomplete="new-password" minlength="8" required>
+        <input class="gap" id="pc" type="password" placeholder="Naya password dobara" autocomplete="new-password" required>
+        <button type="submit" style="width:100%">Password badlo</button>
+        <div id="pmsg" class="mu" style="margin-top:8px"></div>
+      </form>
+    </section>
+  </main>
+
+  <nav id="dock" class="dock" aria-label="Panels">
+    <button type="button" data-panel="hero">Core</button>
+    <button type="button" data-panel="chat">Chat</button>
+    <button type="button" data-panel="agents">Agents</button>
+    <button type="button" data-panel="feed">Feed</button>
+    <button type="button" data-panel="keys">Keys</button>
+    <button type="button" data-panel="pass">Pass</button>
+  </nav>
+</div>
+
+<!-- COMMAND PALETTE -->
+<div id="palette" class="palette hide" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="pal-box hp">
+    <div class="pal-input">
+      <span>⌘</span>
+      <input id="palInput" type="text" placeholder="Command ya chat dhoondo..." autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div id="palList" class="pal-list"></div>
+    <div class="pal-foot"><span>↑↓ chuno</span><span>↵ chalao</span><span>Esc band</span></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hide" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/webgl.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
