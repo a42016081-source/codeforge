@@ -1,0 +1,94 @@
+/* ============================================================
+   CodeForge 2050 — design tokens
+   ============================================================ */
+@property --a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  /* surfaces */
+  --bg: #04030c;
+  --bg-2: #080618;
+  --void: #020208;
+  --panel: rgba(10, 8, 24, 0.62);
+  --panel-strong: rgba(10, 8, 24, 0.86);
+
+  /* brand */
+  --ion: #8a7dff;
+  --ion-2: #6b5cff;
+  --plasma: #ff5fd2;
+  --mint: #4dffc0;
+  --alert: #ff4d6d;
+  --amber: #ffc15e;
+
+  /* text */
+  --tx: #f1eeff;
+  --mu: #918dbb;
+  --dim: #5f5b88;
+
+  /* lines */
+  --ln: rgba(255, 255, 255, 0.1);
+  --ln-2: rgba(255, 255, 255, 0.18);
+  --ln-3: rgba(255, 255, 255, 0.28);
+
+  /* gradients */
+  --grad: linear-gradient(110deg, #7c6cff, #ff5fd2 55%, #4dffc0);
+  --grad-2: linear-gradient(110deg, #a594ff, #ff6bd6);
+  --glass: linear-gradient(155deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.018));
+
+  /* shadows */
+  --shadow: 0 30px 70px -34px #000, inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --shadow-soft: 0 18px 50px -28px #000;
+  --glow: 0 0 28px -6px rgba(138, 125, 255, 0.8);
+  --glow-plasma: 0 0 26px -6px rgba(255, 95, 210, 0.75);
+
+  /* type */
+  --d: 'Unbounded', system-ui, sans-serif;
+  --b: 'Space Grotesk', system-ui, sans-serif;
+  --m: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+  /* radii */
+  --r-xl: 36px;
+  --r-lg: 26px;
+  --r-md: 18px;
+  --r-sm: 12px;
+  --r-pill: 999px;
+
+  /* spacing */
+  --pad: 16px;
+  --gap: 16px;
+
+  /* z-index */
+  --z-aurora: 0;
+  --z-grain: 1;
+  --z-app: 2;
+  --z-header: 20;
+  --z-dock: 30;
+  --z-palette: 60;
+  --z-toast: 70;
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* live vars (JS writes these) */
+  --px: 0;
+  --py: 0;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --mx: 50%;
+  --my: 0%;
+}
+
+/* system state hooks (JS sets body[data-sys]) */
+body[data-sys="busy"] {
+  --sys: var(--ion);
+}
+body[data-sys="error"] {
+  --sys: var(--alert);
+}
+body[data-sys="idle"] {
+  --sys: var(--mint);
+}

@@ -1,0 +1,102 @@
+/* ============================================================
+   CodeForge 2050 — effects
+   ============================================================ */
+
+/* fallback CSS aurora (WebGL na ho to dikhega) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 20% 25%, rgba(124, 108, 255, 0.38), transparent 70%),
+    radial-gradient(35% 30% at 82% 18%, rgba(255, 95, 210, 0.26), transparent 70%),
+    radial-gradient(40% 35% at 60% 88%, rgba(77, 255, 192, 0.14), transparent 70%);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(4%, 3%, 0) rotate(8deg) scale(1.12);
+  }
+}
+
+/* dot grid */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px) 0 0 / 30px 30px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 20%, #000, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 20%, #000, transparent 75%);
+}
+
+#grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+  opacity: 0.3;
+}
+
+/* focus visibility */
+:focus-visible {
+  outline: 2px solid var(--ion);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* low-power mode */
+body.low-power #aurora,
+body.low-power #grain {
+  display: none;
+}
+
+body.low-power .hp {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(10, 8, 24, 0.88);
+  box-shadow: 0 14px 40px -24px #000;
+}
+
+body.low-power .hp::before {
+  display: none;
+}
+
+body.low-power .hero-copy,
+body.low-power .core-wrap {
+  transform: none;
+}
+
+body.low-power *,
+body.low-power *::before,
+body.low-power *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

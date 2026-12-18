@@ -1,0 +1,326 @@
+/* ============================================================
+   CodeForge 2050 — layout
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--tx);
+  font: 400 16px/1.5 var(--b);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+#aurora {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-aurora);
+  pointer-events: none;
+}
+
+#grain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  pointer-events: none;
+}
+
+#login,
+#app {
+  position: relative;
+  z-index: var(--z-app);
+}
+
+.hide {
+  display: none !important;
+}
+
+/* ---------------- LOGIN ---------------- */
+#login {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.lbox {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 38px 28px 30px;
+  text-align: center;
+  border-radius: 38px;
+  overflow: hidden;
+}
+
+.rings {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 300px;
+  height: 300px;
+  margin-left: -150px;
+  pointer-events: none;
+}
+
+.rings i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  animation: spin 20s linear infinite;
+}
+
+.rings i:nth-child(2) {
+  inset: 28px;
+  border: 2px solid transparent;
+  border-top-color: var(--ion);
+  border-bottom-color: var(--plasma);
+  animation-duration: 7s;
+  animation-direction: reverse;
+}
+
+.rings i:nth-child(3) {
+  inset: 62px;
+  border: 1px solid rgba(255, 95, 210, 0.45);
+  animation-duration: 12s;
+}
+
+.rings::after {
+  content: "";
+  position: absolute;
+  inset: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #a594ff 38%, #ff5fd2 72%);
+  box-shadow: 0 0 70px 14px rgba(138, 125, 255, 0.55);
+  animation: breath 4s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes breath {
+  50% { transform: scale(1.14); }
+}
+
+.lbox > *:not(.rings) {
+  position: relative;
+}
+
+/* ---------------- HEADER ---------------- */
+.topbar {
+  position: sticky;
+  top: 10px;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: min(1400px, calc(100% - 24px));
+  margin: 10px auto 0;
+  padding: 9px 12px 9px 20px;
+  border-radius: var(--r-pill);
+  background: rgba(12, 10, 28, 0.64);
+  border: 1px solid var(--ln);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 40px -30px #000;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand .eyebrow {
+  white-space: nowrap;
+}
+
+.meter {
+  flex: 1 1 160px;
+  max-width: 340px;
+  margin-left: auto;
+  min-width: 120px;
+}
+
+.sys {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 13px var(--b);
+  color: var(--mint);
+  white-space: nowrap;
+}
+
+.acts {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+
+/* ---------------- MAIN / DESKTOP COCKPIT ---------------- */
+main {
+  display: grid;
+  gap: var(--gap);
+  max-width: 1400px;
+  margin: auto;
+  padding: 18px 14px 56px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  grid-template-areas:
+    "hero hero chat"
+    "lanes feed chat"
+    "keys pass chat";
+  perspective: 1400px;
+}
+
+.a-hero  { grid-area: hero; }
+.a-chat  { grid-area: chat; }
+.a-lanes { grid-area: lanes; }
+.a-feed  { grid-area: feed; }
+.a-keys  { grid-area: keys; }
+.a-pass  { grid-area: pass; }
+
+/* ---------------- MOBILE / TABLET CAROUSEL ---------------- */
+@media (max-width: 1049px) {
+  #app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .topbar {
+    width: calc(100% - 16px);
+    margin-top: 8px;
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 22px;
+  }
+
+  .brand .eyebrow {
+    display: none;
+  }
+
+  .meter {
+    order: 5;
+    flex: 1 1 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+
+  .acts {
+    margin-left: auto;
+  }
+
+  main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding: 12px 12px 92px;
+    perspective: none;
+    max-width: none;
+    scrollbar-width: none;
+  }
+
+  main::-webkit-scrollbar {
+    display: none;
+  }
+
+  main > section {
+    flex: 0 0 calc(100vw - 24px);
+    scroll-snap-align: start;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 22px 18px;
+  }
+
+  .core-wrap {
+    max-width: 340px;
+  }
+
+  #feed {
+    height: 46vh;
+  }
+
+  .dock {
+    display: flex;
+  }
+}
+
+/* ---------------- MOBILE DOCK ---------------- */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: var(--z-dock);
+  display: none;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 16px);
+  padding: 7px;
+  border-radius: var(--r-pill);
+  background: rgba(12, 10, 28, 0.78);
+  border: 1px solid var(--ln);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 18px 50px -18px #000, inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dock::-webkit-scrollbar {
+  display: none;
+}
+
+.dock button {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  font-size: 12px;
+  border-radius: var(--r-pill);
+  background: transparent;
+  border-color: transparent;
+}
+
+.dock button.on {
+  background: var(--grad);
+  color: #080614;
+  border-color: transparent;
+  box-shadow: var(--glow-plasma);
+}
+
+/* desktop hides dock */
+@media (min-width: 1050px) {
+  .dock {
+    display: none;
+  }
+}
