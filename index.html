@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeForge — AI coding team</title>
+<meta name="claude:search" content="Dashboard for a five-agent coding bot: give a prompt, watch agents work, download the ZIP.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#15121f;--p1:#1e1a2f;--p2:#272240;--ln:#37305a;--tx:#efeaff;--mu:#9a93c0;--hot:#ff5c8a;--ok:#3ddcc4;--warn:#ffc15c;--err:#ff6b6b;
+--d:'Bricolage Grotesque',system-ui,sans-serif;--b:'Hanken Grotesk',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{overflow-x:hidden}
+.col,section,main>*{min-width:0}
+header{flex-wrap:wrap}
+html,body{background:var(--bg);color:var(--tx);font:15px/1.5 var(--b)}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--p2);font-weight:700}
+button.go{background:var(--hot);color:#1a0912}
+button.sm{padding:4px 10px;font-size:12px}
+h1,h2,h3{font-family:var(--d)}
+.hide{display:none!important}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(60% 50% at 70% 10%,#3a1f4d,transparent),var(--bg)}
+.lbox{width:min(400px,100%);background:var(--p1);border:1px solid var(--ln);border-radius:22px;padding:30px}
+.lbox h1{font-size:44px;line-height:1;letter-spacing:-1.5px;margin-bottom:8px}
+.lbox p{color:var(--mu);margin-bottom:20px}
+.lbox label{display:block;font-size:13px;color:var(--mu);margin:12px 0 4px}
+#lerr{color:var(--err);min-height:20px;margin-top:8px;font-size:13px}
+header{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--bg);z-index:5}
+header h2{font-size:24px;letter-spacing:-.5px}
+.meter{flex:1;max-width:340px}
+.bar{height:8px;border-radius:8px;background:var(--p2);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--hot));transition:width .6s}
+.meter small{color:var(--mu)}
+main{display:grid;grid-template-columns:320px 1fr 320px;gap:16px;padding:16px 22px;max-width:1600px;margin:auto}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+section{background:var(--p1);border:1px solid var(--ln);border-radius:18px;padding:16px}
+section h3{font-size:17px;margin-bottom:12px}
+.col{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;background:var(--bg)}
+.tabs button.on{background:var(--hot);color:#1a0912}
+.lane{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:12px;border-radius:14px;border:1px solid transparent;margin-bottom:8px;background:var(--bg)}
+.lane.run{border-color:var(--ok);box-shadow:0 0 0 3px #3ddcc41f}
+.lane.err{border-color:var(--err)}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--p2)}
+.lane.run .av{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.08);background:#1c4a47}}
+.lane b{font-family:var(--d)}
+.lane .m{color:var(--mu);font-size:13px;min-height:19px;word-break:break-word}
+.lane .bar{margin-top:6px;height:5px}
+.tag{font-size:11px;color:var(--mu);margin-left:6px;font-weight:400}
+#feed{background:#0f0d18;border-radius:12px;padding:12px;height:260px;overflow:auto;font:12.5px/1.6 ui-monospace,Menlo,monospace}
+#feed div{white-space:pre-wrap;word-break:break-word}
+.ok{color:var(--ok)}.er{color:var(--err)}.ru{color:var(--warn)}
+.key{padding:10px;border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;background:var(--bg)}
+.key.cur{border-color:var(--ok)}.key.dead{opacity:.5}
+.key div{display:flex;justify-content:space-between;font-size:13px}
+.job{padding:10px;border-radius:12px;background:var(--bg);margin-bottom:8px;font-size:13px}
+.job span{float:right;color:var(--mu)}
+.empty{color:var(--mu);font-size:13px}
+
+.pipe{display:flex;align-items:center;overflow-x:auto;padding:8px 2px 4px}
+.node{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px}
+.node small{font-size:11px;color:var(--mu)}
+.orb{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--bg);border:2px solid var(--ln);transition:.4s}
+.node.run .orb{border-color:var(--ok);background:#12332f;box-shadow:0 0 22px #3ddcc455}
+.node.run .orb::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--ok);animation:rip 1.5s infinite}
+.node.done .orb{border-color:var(--hot);background:#3a1630}
+.node.err .orb{border-color:var(--err)}
+@keyframes rip{to{transform:scale(1.7);opacity:0}}
+.eq{position:absolute;bottom:-3px;display:none;gap:2px;height:12px;align-items:flex-end}
+.node.run .eq{display:flex}
+.eq i{width:3px;background:var(--ok);border-radius:2px;animation:eq .8s infinite ease-in-out}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.lk{flex:1;min-width:22px;height:3px;background:var(--ln);position:relative;margin-bottom:18px;border-radius:3px;overflow:hidden}
+.lk.flow{background:#1f4a45}
+.lk.flow::after{content:"";position:absolute;top:0;left:-30%;width:30%;height:100%;background:var(--ok);border-radius:3px;animation:fl 1s infinite linear}
+@keyframes fl{to{left:100%}}
+#now{margin-top:10px;min-height:44px;padding:10px 12px;border-radius:12px;background:var(--bg);color:var(--ok);font:13px/1.5 ui-monospace,Menlo,monospace;word-break:break-word}
+#now::after{content:"▍";animation:bl 1s steps(1) infinite;margin-left:2px}
+@keyframes bl{50%{opacity:0}}
+.lane{transition:border-color .3s,box-shadow .3s}
+.lane .bar i{background:linear-gradient(90deg,var(--ok),var(--hot),var(--ok));background-size:200% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.lane.run .tag::after{content:"...";display:inline-block;width:1.2em;text-align:left;animation:dt 1.2s steps(4) infinite;overflow:hidden;vertical-align:bottom}
+@keyframes dt{from{width:0}to{width:1.2em}}
+#feed .new{animation:ent .45s ease-out}
+@keyframes ent{from{opacity:0;transform:translateX(-14px);background:#3ddcc422}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="login">
+ <form class="lbox" id="lf">
+  <h1>CodeForge</h1>
+  <p>Prompt do, 5 agents project banayenge.</p>
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password">
+  <div id="lerr"></div>
+  <button class="go" style="width:100%;margin-top:8px">Login</button>
+ </form>
+</div>
+<div id="app" class="hide">
+ <header>
+  <h2>CodeForge</h2>
+  <div class="meter"><small id="mt">Tokens</small><div class="bar"><i id="mb" style="width:0"></i></div></div>
+  <button class="sm" id="out">Logout</button>
+ </header>
+ <main>
+  <div class="col">
+   <section>
+    <h3>Recents</h3>
+    <button id="new" style="width:100%;margin-bottom:8px">＋ Naya chat</button>
+    <div id="recents" style="max-height:220px;overflow:auto"></div>
+   </section>
+   <section>
+    <h3 id="th">Naya chat</h3>
+    <div id="jobs" style="max-height:420px;overflow:auto"></div>
+    <textarea id="prompt" rows="4" placeholder="Jaise: to-do web app banao, dark theme"></textarea>
+    <button class="go" id="run" style="width:100%;margin-top:8px">Banao</button>
+   </section>
+  </div>
+  <div class="col">
+   <section><h3>Live pipeline</h3><div class="pipe" id="pipe"></div><div id="now">Agents taiyar hain.</div></section>
+   <section><h3>Live agents</h3><div id="lanes"></div></section>
+   <section><h3>Live feed</h3><div id="feed"></div></section>
+  </div>
+  <div class="col">
+   <section>
+    <h3>Password badlo</h3>
+    <form id="pf">
+     <input id="po" type="password" placeholder="Purana password" autocomplete="current-password" style="margin-bottom:6px" required>
+     <input id="pn" type="password" placeholder="Naya password (8+ akshar)" autocomplete="new-password" style="margin-bottom:6px" minlength="8" required>
+     <input id="pc" type="password" placeholder="Naya password dobara" autocomplete="new-password" style="margin-bottom:6px" required>
+     <button style="width:100%">Password badlo</button>
+     <div id="pmsg" class="empty" style="margin-top:6px"></div>
+    </form>
+   </section>
+   <section>
+    <h3>API key pool</h3>
+    <p class="empty" style="margin-bottom:8px">Pehli key ke tokens khatam hone par hi agli use hoti hai.</p>
+    <div id="keys"></div>
+    <input id="kl" placeholder="Naam (optional)" style="margin-bottom:6px">
+    <input id="kk" type="password" placeholder="FreeModel API key" style="margin-bottom:6px">
+    <input id="kn" type="number" placeholder="Monthly token limit (default 1000000)" style="margin-bottom:6px">
+    <button id="kadd" style="width:100%">Key jodo</button>
+   </section>
+  </div>
+ </main>
+</div>
+<script>
+// apne Worker ka address yahan likho
+const API=(window.CODEFORGE_API||'https://codeforge.vijayankush502.workers.dev').replace(/\/$/,'');
+const AG=[['architect','🧠','Architect','Plan aur file list banata hai'],['coder','💻','Coder','Logic, backend aur tests'],
+['ui','🎨','UI Designer','Screens, CSS aur README'],['tester','🧪','Tester-Fixer','Check karta aur errors theek karta hai'],
+['reviewer','📦','Reviewer-Packer','Final review aur ZIP']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TOK=sessionStorage.getItem('cf_tok')||'',timer,chat='',tasks=[];
+// ek chat = pehla project + uske saare badlav
+const rootOf=t=>{const seen=new Set();while(t.parent&&!seen.has(t.id)){seen.add(t.id);const p=tasks.find(x=>x.id===t.parent);if(!p)break;t=p}return t.id};
+const thread=id=>tasks.filter(t=>rootOf(t)===id).sort((a,b)=>a.t-b.t);
+function render(){
+  const chats=new Map();
+  tasks.forEach(t=>{const r=rootOf(t);if(!chats.has(r))chats.set(r,thread(r))});   // tasks naye se purane
+  $('recents').innerHTML=[...chats].map(([id,list])=>`<div class="job" data-chat="${esc(id)}" role="button" tabindex="0" style="cursor:pointer;${id===chat?'outline:2px solid var(--hot)':''}">${esc(list[0].prompt.slice(0,45))}<span>${list.some(t=>t.state==='running'||t.state==='queued')?'⏳':''}</span></div>`).join('')||'<div class="empty">Abhi koi chat nahi.</div>';
+  const list=chat?thread(chat):[];
+  $('th').textContent=list.length?list[0].prompt.slice(0,40):'Naya chat';
+  $('run').textContent=list.length?'Bhejo':'Banao';
+  const box=$('jobs'),html=list.map(t=>`<div class="job" style="background:var(--p2);margin-left:24px;white-space:pre-wrap">${esc(t.prompt)}</div><div class="job"><div style="white-space:pre-wrap">${esc(t.state)}${t.note?'\n'+esc(t.note):''}</div>${t.file?`<button class="sm go" data-id="${esc(t.id)}" data-name="${esc(t.file)}">⬇ Download ZIP</button>`:''}</div>`).join('');
+  if(box.dataset.html!==html){box.dataset.html=html;box.innerHTML=html;box.scrollTop=box.scrollHeight}
+}
+function open_(id){chat=id;render()}
+$('new').onclick=()=>{open_('');$('prompt').focus()};
+$('recents').onclick=e=>{const c=e.target.closest('[data-chat]');if(c)open_(c.dataset.chat)};
+$('recents').onkeydown=e=>{if(e.key==='Enter')e.target.click()};
+async function call(path,method='GET',body){
+  const r=await fetch(API+path,{method,headers:{'content-type':'application/json',authorization:'Bearer '+TOK},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){logout();throw new Error('auth')}
+  const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d;
+}
+$('lf').onsubmit=async e=>{
+  e.preventDefault();$('lerr').textContent='';
+  try{
+    const r=await fetch(API+'/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('pw').value})});
+    const d=await r.json();
+    if(!d.token){$('lerr').textContent=d.error||'Login fail';return}
+    TOK=d.token;sessionStorage.setItem('cf_tok',TOK);enter();
+  }catch{$('lerr').textContent='Server se connect nahi ho paya.'}
+};
+function logout(){sessionStorage.removeItem('cf_tok');TOK='';clearInterval(timer);$('app').classList.add('hide');$('login').classList.remove('hide')}
+$('out').onclick=logout;
+function enter(){$('login').classList.add('hide');$('app').classList.remove('hide');build();tick();clearInterval(timer);timer=setInterval(tick,3000)}
+function build(){
+  $('pipe').innerHTML=AG.map((a,i)=>`<div class="node" id="n_${a[0]}"><div class="orb">${a[1]}<span class="eq"><i></i><i></i><i></i></span></div><small>${a[2].split(/[ -]/)[0]}</small></div>`+(i<AG.length-1?'<div class="lk"></div>':'')).join('');
+  $('lanes').innerHTML=AG.map(a=>`<div class="lane" id="a_${a[0]}"><div class="av">${a[1]}</div><div><b>${a[2]}</b><span class="tag"></span><div class="m">${a[3]}</div><div class="bar hide"><i style="width:0"></i></div></div></div>`).join('');
+}
+$('run').onclick=async()=>{
+  const prompt=$('prompt').value.trim();if(!prompt)return;
+  const done=chat?thread(chat).filter(t=>t.state==='done'):[];
+  const busy=chat&&thread(chat).some(t=>t.state==='queued'||t.state==='running');
+  if(busy){alert('Pehla kaam khatam hone do.');return}
+  $('run').disabled=true;
+  try{
+    const r=await call('/api/tasks','POST',{prompt,parent:done.length?done[done.length-1].id:''});
+    $('prompt').value='';if(!done.length)chat=r.id;   // naya ya fail hua chat: nayi chat banti hai
+    await tick();
+  }catch(e){alert(e.message)}
+  $('run').disabled=false;
+};
+$('pf').onsubmit=async e=>{
+  e.preventDefault();const m=$('pmsg');
+  if($('pn').value!==$('pc').value){m.textContent='Naye password match nahi karte.';return}
+  try{
+    const d=await call('/api/password','POST',{old:$('po').value,next:$('pn').value});
+    TOK=d.token;sessionStorage.setItem('cf_tok',TOK);$('pf').reset();m.textContent='Password badal gaya ✓';
+  }catch(err){m.textContent=err.message}
+};
+$('kadd').onclick=async()=>{
+  if(!$('kk').value.trim())return;
+  await call('/api/keys','POST',{label:$('kl').value,key:$('kk').value,limit:+$('kn').value});
+  $('kk').value='';$('kl').value='';tick();
+};
+async function download(id,name){
+  try{
+    const {data}=await call('/api/download/'+id);
+    const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:'application/zip'}));
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+  }catch(e){alert(e.message)}
+}
+async function tick(){
+  let s;try{s=await call('/api/state')}catch{return}
+  tasks=s.tasks;
+  const running=s.tasks.find(t=>t.state==='running');
+  const ev=running?s.events.filter(e=>e.job===running.id):[];
+  const last={};ev.forEach(e=>last[e.agent]=e);
+  const cur=ev[ev.length-1];
+  AG.forEach(([id,ic,nm,ds])=>{
+    const e=last[id];
+    const st=!e?'idle':e.status==='err'?'err':e.status==='run'&&cur.agent===id?'run':'done';
+    $('n_'+id).className='node '+st;
+    const l=$('a_'+id);l.className='lane '+(st==='run'||st==='err'?st:'');
+    l.querySelector('.tag').textContent={run:' kaam kar raha hai',err:' error',done:' ho gaya',idle:' idle'}[st];
+    l.querySelector('.m').textContent=e?e.msg:ds;
+    const b=l.querySelector('.bar'),show=st==='run'&&e.pct!=null;
+    b.classList.toggle('hide',!show);if(show)b.firstChild.style.width=e.pct+'%';
+  });
+  $('now').textContent=cur?cur.msg:running?'Shuru ho raha hai':'Agents taiyar hain.';
+  const f=$('feed'),atEnd=f.scrollTop+f.clientHeight>=f.scrollHeight-40;
+  f.innerHTML=s.events.map(e=>`<div class="${e.status==='ok'?'ok':e.status==='err'?'er':'ru'}">${esc(new Date(e.t).toLocaleTimeString())} ${esc(e.agent)}: ${esc(e.msg)}</div>`).join('')||'<div class="empty">Abhi koi activity nahi.</div>';
+  if(atEnd)f.scrollTop=f.scrollHeight;
+  const kc=s.keys.find(k=>!k.dead&&k.used<k.limit);
+  $('keys').innerHTML=s.keys.map(k=>`<div class="key ${kc&&kc.id===k.id?'cur':''} ${k.dead||k.used>=k.limit?'dead':''}"><div><b>${esc(k.label)} …${esc(k.tail)}</b>${k.id.startsWith('env_')?'':`<button class="sm" data-del="${esc(k.id)}">Hatao</button>`}</div><div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,k.used/k.limit*100)}%"></i></div><div><span>${k.used.toLocaleString()} / ${k.limit.toLocaleString()}</span></div></div>`).join('')||'<div class="empty">Koi key nahi. Neeche jodo.</div>';
+  const tot=s.keys.reduce((a,k)=>a+k.limit,0),used=s.keys.reduce((a,k)=>a+k.used,0);
+  $('mt').textContent=`Tokens: ${Math.max(0,tot-used).toLocaleString()} bache`;$('mb').style.width=Math.min(100,tot?used/tot*100:0)+'%';
+  render();
+}
+$('keys').onclick=async e=>{const id=e.target.dataset.del;if(id&&confirm('Key hatayein?')){await call('/api/keys/'+id,'DELETE');tick()}};
+$('jobs').onclick=e=>{const d=e.target.dataset;if(d.id)download(d.id,d.name)};
+if(TOK)enter();
+</script>
+</body>
+</html>
